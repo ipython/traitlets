@@ -531,16 +531,18 @@ class Application(SingletonConfigurable):
                 else:
                     fhelp = None
                 classname, traitname = longname.split(".")[-2:]
-                cls = classdict.get(classname)
-                if cls is None:
+                target_cls = classdict.get(classname)
+                if target_cls is None:
                     # The parser accepts aliases even without registered trait metadata.
                     fhelp_lines = [f"--{longname}=<value>"]
                     if fhelp:
                         fhelp_lines.append(indent("\n\n".join(wrap_paragraphs(fhelp, 76))))
                 else:
                     longname = classname + "." + traitname
-                    trait = cls.class_traits(config=True)[traitname]
-                    fhelp_lines = cls.class_get_trait_help(trait, helptext=fhelp).splitlines()
+                    trait = target_cls.class_traits(config=True)[traitname]
+                    fhelp_lines = target_cls.class_get_trait_help(
+                        trait, helptext=fhelp
+                    ).splitlines()
 
                 if not isinstance(alias, tuple):  # type:ignore[unreachable]
                     alias = (alias,)  # type:ignore[assignment]
