@@ -98,8 +98,8 @@ jobs:
         run: |
           hatch run typing:test
           hatch run lint:build
-          pipx run 'validate-pyproject[all]' pyproject.toml
-          pipx run doc8 --max-line-length=200
+          uvx 'validate-pyproject[all]' pyproject.toml
+          uvx doc8 --max-line-length=200
 
   test_docs:
     timeout-minutes: 10
