@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@21b1cac622018fd37ec13a1c8081da814e10d94e # v1.0.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           node_version: "none"
           python_package_manager: "uv pip"
@@ -31,7 +31,7 @@ jobs:
 
       - name: Publish changelog
         id: publish-changelog
-        uses: jupyter-server/jupyter_releaser/.github/actions/publish-changelog@70e58c50c736ad496cca11fe4f2446033b68b027 # v2
+        uses: jupyter-server/jupyter_releaser/.github/actions/publish-changelog@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: ${{ github.event.inputs.branch }}
