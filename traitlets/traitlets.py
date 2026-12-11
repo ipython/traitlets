@@ -3897,6 +3897,7 @@ class Dict(Instance["dict[K, V]"]):
 
     _value_trait = None
     _key_trait = None
+    _strict_keys = False
 
     def __init__(
         self,
@@ -3904,6 +3905,7 @@ class Dict(Instance["dict[K, V]"]):
         per_key_traits: t.Any = None,
         key_trait: TraitType[t.Any, t.Any] | None = None,
         default_value: dict[K, V] | Sentinel | None = Undefined,
+        strict_keys: bool = False,
         **kwargs: t.Any,
     ) -> None:
         """Create a dict trait type from a Python dict.
@@ -3927,6 +3929,10 @@ class Dict(Instance["dict[K, V]"]):
             The default value for the Dict.  Must be dict, tuple, or None, and
             will be cast to a dict if not None. If any key or value traits are specified,
             the `default_value` must conform to the constraints.
+        strict_keys : bool [ optional, keyword-only ]
+            If True, keys that are not present in `per_key_traits` are
+            rejected with a TraitError instead of being accepted unchecked
+            (or checked against `value_trait`). Requires `per_key_traits`.
 
         Examples
         --------
@@ -4022,6 +4028,13 @@ class Dict(Instance["dict[K, V]"]):
 
         self._per_key_traits = per_key_traits
 
+        if strict_keys and not isinstance(per_key_traits, dict):
+            raise TypeError(
+                "`strict_keys` requires `per_key_traits` to be given as a dict "
+                f"of key traits, got {per_key_traits!r}"
+            )
+        self._strict_keys = strict_keys
+
         super().__init__(klass=dict, args=args, **kwargs)
 
     def element_error(
@@ -4043,7 +4056,7 @@ class Dict(Instance["dict[K, V]"]):
         per_key_override = self._per_key_traits or {}
         key_trait = self._key_trait
         value_trait = self._value_trait
-        if not (key_trait or value_trait or per_key_override):
+        if not (key_trait or value_trait or per_key_override or self._strict_keys):
             return value
 
         validated = {}
@@ -4053,6 +4066,12 @@ class Dict(Instance["dict[K, V]"]):
                     key = key_trait._validate(obj, key)
                 except TraitError:
                     self.element_error(obj, key, key_trait, "Keys")
+            if self._strict_keys and key not in per_key_override:
+                raise TraitError(
+                    f"Unknown key {key!r} for the '{self.name}' trait of "
+                    f"{class_of(obj)} instance: strict_keys is enabled, so "
+                    f"only the keys {list(per_key_override)} are allowed."
+                )
             active_value_trait = per_key_override.get(key, value_trait)
             if active_value_trait:
                 try:

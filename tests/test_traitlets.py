@@ -1972,6 +1972,38 @@ class TestInstanceFullyValidatedDict(TraitTestBase):
     _bad_values = [{"foo": 0, "bar": 1}, {"foo": "0", "bar": "1"}, {"foo": 0, 0: "1"}]
 
 
+class StrictKeysDictTrait(HasTraits):
+    value = Dict(
+        per_key_traits={"foo": Int()},
+        strict_keys=True,
+        default_value={"foo": 1},
+    )
+
+
+class TestInstanceStrictKeysDict(TraitTestBase):
+    obj = StrictKeysDictTrait()
+
+    _default_value = {"foo": 1}
+    _good_values = [{"foo": 0}, {}]
+    _bad_values = [{"bar": 1}, {"foo": 0, "bar": 1}, {"invalid_key": None}]
+
+
+def test_dict_strict_keys_requires_per_key_traits():
+    with pytest.raises(TypeError, match="strict_keys"):
+        Dict(strict_keys=True)
+
+
+def test_dict_strict_keys_default_off():
+    # Without strict_keys, keys not in per_key_traits are still allowed
+    # (and validated against value_trait, if any).
+    class Foo(HasTraits):
+        value = Dict(per_key_traits={"foo": Int()})
+
+    foo = Foo()
+    foo.value = {"bar": "anything"}
+    assert foo.value == {"bar": "anything"}
+
+
 def test_dict_default_value():
     """Check that the `{}` default value of the Dict traitlet constructor is
     actually copied."""
