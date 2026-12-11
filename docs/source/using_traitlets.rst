@@ -91,7 +91,7 @@ remove a handler registered with ``names=All``:
 
 .. code:: python
 
-    foo.observe(func, names=All)   # func fires for every trait
+    foo.observe(func, names=All)  # func fires for every trait
     foo.observe(func, names="bar")  # a second, separate registration
     foo.unobserve(func, names=All)  # removes only the first one
     foo.unobserve(func, names="bar")  # removes the second one
