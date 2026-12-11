@@ -798,6 +798,48 @@ class TestObserveDecorator(TestCase):
 
         self.assertEqual(len(a._trait_notifiers["a"]["change"]), 0)
 
+    def test_unobserve_all_keeps_named_registration(self):
+        # names=All is a registration of its own, not a wildcard that
+        # also matches handlers registered for a specific trait.
+        class A(HasTraits):
+            a = Int()
+            b = Int()
+
+        a = A()
+        a.observe(self.notify1, "a")
+        a.unobserve(self.notify1, names=All)
+        a.a = 10
+        self.assertEqual(len(self._notify1), 1)
+
+        a.unobserve(self.notify1, "a")
+        a.a = 20
+        self.assertEqual(len(self._notify1), 1)
+
+    def test_unobserve_named_keeps_all_registration(self):
+        class A(HasTraits):
+            a = Int()
+            b = Int()
+
+        a = A()
+        # Create the "a" notifier bucket with another handler, so that
+        # removing notify1 from it exercises the missing-handler path.
+        a.observe(self.notify2, "a")
+        a.observe(self.notify1, names=All)
+        a.unobserve(self.notify1, "a")
+        a.b = 10
+        self.assertEqual(len(self._notify1), 1)
+        self.assertEqual(len(self._notify2), 0)
+
+    def test_unobserve_without_registration_is_noop(self):
+        class A(HasTraits):
+            a = Int()
+
+        a = A()
+        a.observe(self.notify2, "a")
+        # notify1 was never registered; removing it must not raise.
+        a.unobserve(self.notify1, "a")
+        a.unobserve(self.notify1, names=All)
+
     def test_notify_only_once(self):
         class A(HasTraits):
             listen_to = ["a"]
