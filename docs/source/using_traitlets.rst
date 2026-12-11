@@ -82,6 +82,26 @@ When observers are methods of the class, a decorator syntax can be used.
             print(change["old"])
             print(change["new"])
 
+Registering with the special value ``All`` is a registration of its own,
+separate from registering for specific trait names. ``unobserve`` only
+removes a handler when ``names`` (and ``type``) match the ``observe`` call
+that registered it: ``unobserve(func, names=All)`` does not remove a handler
+registered for ``"bar"``, and ``unobserve(func, names="bar")`` does not
+remove a handler registered with ``names=All``:
+
+.. code:: python
+
+    foo.observe(func, names=All)   # func fires for every trait
+    foo.observe(func, names="bar")  # a second, separate registration
+    foo.unobserve(func, names=All)  # removes only the first one
+    foo.unobserve(func, names="bar")  # removes the second one
+
+Removing a handler that is not registered for the given name is a no-op.
+To remove handlers regardless of how they were registered, use
+``foo.unobserve_all()``, which removes every registration. Note that
+``foo.unobserve_all("bar")`` removes the registrations for ``"bar"`` but
+not a registration made with ``names=All``, which still fires for ``"bar"``.
+
 Validation and Coercion
 -----------------------
 
