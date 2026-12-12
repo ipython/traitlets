@@ -1045,7 +1045,10 @@ class MetaHasDescriptors(type):
             if isinstance(v, BaseDescriptor):
                 v.class_init(cls, k)  # type:ignore[arg-type]
 
-        for _, v in getmembers(cls):
+        # Preserve declaration order for descriptors defined on this class.
+        members = list(classdict.items())
+        members.extend((name, value) for name, value in getmembers(cls) if name not in classdict)
+        for _, v in members:
             if isinstance(v, BaseDescriptor):
                 v.subclass_init(cls)  # type:ignore[arg-type]
                 cls._descriptors.append(v)

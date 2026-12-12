@@ -773,6 +773,28 @@ class TestObserveDecorator(TestCase):
         change = change_dict("b", 0.0, 10.0, b, "change")
         self.assertTrue(change in b._notify2)
 
+    def test_static_observers_follow_definition_order(self):
+        calls = []
+
+        class A(HasTraits):
+            value = Int()
+
+            @observe("value")
+            def _z_observer(self, change):
+                calls.append("z")
+
+            @observe("value")
+            def _a_observer(self, change):
+                calls.append("a")
+
+            @observe("value")
+            def _m_observer(self, change):
+                calls.append("m")
+
+        a = A()
+        a.value = 1
+        self.assertEqual(calls, ["z", "a", "m"])
+
     def test_notify_args(self):
         def callback0():
             self.cb = ()
