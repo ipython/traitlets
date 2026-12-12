@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import errno
 import json
+import logging
 import os
 
 import pytest
@@ -45,6 +46,18 @@ def test_file_name_joins_the_config_dir(tmp_path):
 def test_get_missing_section_is_empty(tmp_path):
     mgr = BaseJSONConfigManager(config_dir=str(tmp_path))
     assert mgr.get("never-written") == {}
+
+
+def test_get_logs_filename_for_invalid_json(tmp_path, caplog):
+    mgr = BaseJSONConfigManager(config_dir=str(tmp_path), log=logging.getLogger(__name__))
+    path = tmp_path / "section.json"
+    path.write_text('{"example": "private value",}', encoding="utf-8")
+
+    with pytest.raises(json.JSONDecodeError):
+        mgr.get("section")
+
+    assert str(path) in caplog.text
+    assert "private value" not in caplog.text
 
 
 def test_set_then_get_roundtrips(tmp_path):
