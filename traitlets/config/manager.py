@@ -61,7 +61,11 @@ class BaseJSONConfigManager(LoggingConfigurable):
         filename = self.file_name(section_name)
         if os.path.isfile(filename):
             with open(filename, encoding="utf-8") as f:
-                return json.load(f)
+                try:
+                    return json.load(f)
+                except json.JSONDecodeError:
+                    self.log.error("Invalid JSON in config file %s", filename)
+                    raise
         else:
             return {}
 
