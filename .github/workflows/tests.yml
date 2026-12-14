@@ -29,17 +29,21 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.10", "3.13", "3.14"]
+        python-version: ["3.10", "3.14", "3.15"]
         include:
           - os: ubuntu-latest
             python-version: "3.11"
           - os: ubuntu-latest
             python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
           # Free-threaded builds aren't in the runner tool cache and are
           # expensive to provision on Windows/macOS (~73s vs ~23s on Linux),
-          # so exercise 3.14t on Linux only.
+          # so exercise them on Linux only.
           - os: ubuntu-latest
             python-version: "3.14t"
+          - os: ubuntu-latest
+            python-version: "3.15t"
           - os: ubuntu-latest
             python-version: "pypy-3.11"
 
