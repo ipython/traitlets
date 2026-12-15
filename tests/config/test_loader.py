@@ -7,9 +7,11 @@ from __future__ import annotations
 import copy
 import os
 import pickle
+import sys
 from itertools import chain
 from tempfile import mkstemp
 from unittest import TestCase
+from unittest.mock import patch
 
 import pytest
 
@@ -482,6 +484,27 @@ class TestArgParseKVCL(TestKeyValueCL):
         argv = ["a", "--Class.trait=5", "b"]
         with pytest.raises(SystemExit):
             cl.load_config(argv)
+
+    def test_empty_sys_argv(self):
+        with patch.object(sys, "argv", []):
+            cl = self.klass(log=log)  # type:ignore
+            assert cl.load_config([]) == Config()
+
+            cl_default = self.klass(log=log)  # type:ignore
+            assert cl_default.load_config() == Config()
+
+            cl_prog = self.klass(log=log, prog="myapp")  # type:ignore
+            config = cl_prog.load_config(["--C.str_trait=ok"])
+            assert cl_prog.parser.prog == "myapp"
+            assert config.C.str_trait == "ok"
+
+            cl_pos_prog = self.klass([], None, None, log, None, None, "posapp")  # type:ignore
+            assert cl_pos_prog.load_config([]) == Config()
+            assert cl_pos_prog.parser.prog == "posapp"
+
+            cl_pos_none = self.klass([], None, None, log, None, None, None)  # type:ignore
+            assert cl_pos_none.load_config([]) == Config()
+            assert cl_pos_none.parser.prog == ""
 
 
 class TestConfig(TestCase):
