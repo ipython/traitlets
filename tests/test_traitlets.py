@@ -1125,6 +1125,21 @@ class TestType(TestCase):
 
         self.assertEqual(a.klass, Config)
 
+    def test_set_str_klass_import_error(self):
+        class A(HasTraits):
+            klass = Type()
+
+        error = ImportError("No module named 'plugin_dependency'")
+        with (
+            mock.patch("traitlets.traitlets.import_item", side_effect=error),
+            pytest.raises(TraitError) as exc,
+        ):
+            A(klass="plugin.Handler")
+
+        assert "plugin.Handler" in str(exc.value)
+        assert str(error) in str(exc.value)
+        assert exc.value.__cause__ is error
+
 
 class TestInstance(TestCase):
     def test_basic(self):
