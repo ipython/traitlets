@@ -2418,6 +2418,51 @@ def test_hold_trait_notifications():
     assert t.b == 0
 
 
+def test_hold_trait_notifications_no_duplicate_validate():
+    from traitlets.config import Config, Configurable
+
+    calls = []
+
+    class TrackedCInt(CInt):
+        def validate(self, obj, value):
+            calls.append(value)
+            return super().validate(obj, value)
+
+    class C(Configurable):
+        i = TrackedCInt(config=True)
+
+    c = C(config=Config({"C": {"i": "1"}}))
+    assert c.i == 1
+    assert calls == ["1"]
+
+    # Cross-validator that returns a new value still updates the trait.
+    coerced_calls = []
+
+    class TrackedInt(Int):
+        def validate(self, obj, value):
+            coerced_calls.append(value)
+            return super().validate(obj, value)
+
+    class Clamped(HasTraits):
+        x = TrackedInt(0)
+
+        @validate("x")
+        def _validate_x(self, proposal):
+            return min(proposal["value"], 10)
+
+    obj = Clamped()
+    with obj.hold_trait_notifications():
+        obj.x = 5
+    assert obj.x == 5
+    assert coerced_calls == [5]
+
+    coerced_calls.clear()
+    with obj.hold_trait_notifications():
+        obj.x = 20
+    assert obj.x == 10
+    assert coerced_calls == [20, 10]
+
+
 class RollBack(HasTraits):
     bar = Int()
 
