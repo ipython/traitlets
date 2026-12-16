@@ -7,6 +7,8 @@ Trait Types
 
    The base class for all trait types.
 
+   .. autoattribute:: read_only
+
    .. automethod:: __init__
 
    .. automethod:: from_string
