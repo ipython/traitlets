@@ -1636,7 +1636,9 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
                 del self._trait_notifiers[name][type]
             else:
                 self._trait_notifiers[name][type].remove(handler)
-        except KeyError:
+        except (KeyError, ValueError):
+            # No notifier list for this name/type, or the handler is not
+            # in it: nothing to remove.
             pass
 
     def on_trait_change(
@@ -1711,6 +1713,13 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
             If names is All, the handler will apply to all traits.  If a list
             of str, handler will apply to all names in the list.  If a
             str, the handler will apply just to that name.
+
+            Registering with All is a separate registration from registering
+            for specific names: a handler registered for one trait is not
+            removed by ``unobserve(handler, names=All)``, and a handler
+            registered with All is not removed by unregistering a specific
+            name. Pass the same ``names`` (and ``type``) to ``unobserve``
+            as was passed here.
         type : str, All (default: 'change')
             The type of notification to filter by. If equal to All, then all
             notifications are passed to the observe handler.
@@ -1734,8 +1743,14 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
             The callable called when a trait attribute changes.
         names : list, str, All (default: All)
             The names of the traits for which the specified handler should be
-            uninstalled. If names is All, the specified handler is uninstalled
-            from the list of notifiers corresponding to all changes.
+            uninstalled. This must match how the handler was registered with
+            ``observe``: ``names=All`` only removes a registration made with
+            ``names=All``; it does not remove registrations for specific
+            trait names, and unregistering a specific name does not remove
+            an ``All`` registration. Removing a handler that is not
+            registered for the given name and type is a no-op. To remove
+            handlers regardless of how they were registered, see
+            ``unobserve_all``.
         type : str or All (default: 'change')
             The type of notification to filter by. If All, the specified handler
             is uninstalled from the list of notifiers corresponding to all types.
@@ -1745,7 +1760,13 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
 
     def unobserve_all(self, name: str | t.Any = All) -> None:
         """Remove trait change handlers of any type for the specified name.
-        If name is not specified, removes all trait notifiers."""
+        If name is not specified, removes all trait notifiers.
+
+        Unlike ``unobserve``, this does not need to match how handlers were
+        registered: with no name, every registration is removed, including
+        ones made with ``names=All``. Note that ``unobserve_all(name)`` for
+        a specific trait name does not remove handlers registered with
+        ``names=All``, which still fire for that trait."""
         if name is All:
             self._trait_notifiers = {}
         else:
