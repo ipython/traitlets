@@ -850,7 +850,7 @@ class ArgParseConfigLoader(CommandLineConfigLoader):
         super(CommandLineConfigLoader, self).__init__(log=log)
         self.clear()
         if argv is None:
-            argv = sys.argv[1:]
+            argv = getattr(sys, "argv", [])[1:]
         self.argv = argv
         self.aliases = aliases or {}
         self.flags = flags or {}
@@ -911,9 +911,17 @@ class ArgParseConfigLoader(CommandLineConfigLoader):
             return []
 
     def _create_parser(self) -> None:
+        parser_args = self.parser_args
+        parser_kw = dict(self.parser_kw)
+        if not getattr(sys, "argv", None):
+            # argparse reads sys.argv[0] when prog is None, raising IndexError on empty sys.argv.
+            if not parser_args and parser_kw.get("prog") is None:
+                parser_kw["prog"] = ""
+            elif parser_args and parser_args[0] is None:
+                parser_args = ("", *parser_args[1:])
         self.parser = self.parser_class(
-            *self.parser_args,
-            **self.parser_kw,  # type:ignore[arg-type]
+            *parser_args,
+            **parser_kw,  # type:ignore[arg-type]
         )
         self._add_arguments(self.aliases, self.flags, self.classes)
 

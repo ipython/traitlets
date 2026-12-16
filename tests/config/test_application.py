@@ -986,6 +986,24 @@ def test_get_logger_after_application():
     assert traitlets.log.get_logger() is fallback
 
 
+def test_empty_sys_argv(monkeypatch):
+    monkeypatch.setattr(sys, "argv", [])
+    Application.clear_instance()
+    try:
+        Application.launch_instance(argv=[])
+        assert Application.instance().argv == []
+        Application.clear_instance()
+
+        Application.launch_instance()
+        assert Application.instance().argv == []
+        Application.clear_instance()
+
+        Application.launch_instance(argv=["--Application.log_level=DEBUG"])
+        assert Application.instance().log_level == logging.DEBUG
+    finally:
+        Application.clear_instance()
+
+
 if __name__ == "__main__":
     # for test_help_output:
     MyApp.launch_instance()
