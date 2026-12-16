@@ -228,6 +228,61 @@ class TestUseEnum(unittest.TestCase):
             # Check no single `\` exists.
             self.assertNotRegex(info, r"\b\\\b")
 
+    def test_str_enum_by_value(self):
+        class StrColor(str, enum.Enum):
+            RED = "red"
+            BLUE = "blue"
+            GREEN = "green"
+
+        class PlainStrColor(enum.Enum):
+            RED = "red"
+            BLUE = "blue"
+
+        class AmbiguousStrEnum(str, enum.Enum):
+            a = "b"
+            b = "a"
+
+        class Example(HasTraits):
+            color = UseEnum(StrColor, default_value=StrColor.BLUE)
+            plain_color = UseEnum(PlainStrColor)
+            ambiguous = UseEnum(AmbiguousStrEnum)
+
+        example = Example(color=StrColor.RED)
+        self.assertIs(example.color, StrColor.RED)
+
+        example.color = "GREEN"
+        self.assertIs(example.color, StrColor.GREEN)
+
+        example.color = "StrColor.BLUE"
+        self.assertIs(example.color, StrColor.BLUE)
+
+        example.color = "green"
+        self.assertIs(example.color, StrColor.GREEN)
+
+        with self.assertRaises(TraitError):
+            example.color = "unknown"
+
+        example.plain_color = "blue"
+        self.assertIs(example.plain_color, PlainStrColor.BLUE)
+
+        example.ambiguous = "a"
+        self.assertIs(example.ambiguous, AmbiguousStrEnum.a)
+
+        if hasattr(enum, "StrEnum"):
+
+            class NativeStrColor(enum.StrEnum):
+                RED = "red"
+                GREEN = "green"
+
+            class NativeExample(HasTraits):
+                color = UseEnum(NativeStrColor)
+
+            native_example = NativeExample()
+            native_example.color = "green"
+            self.assertIs(native_example.color, NativeStrColor.GREEN)
+            native_example.color = "RED"
+            self.assertIs(native_example.color, NativeStrColor.RED)
+
 
 # -----------------------------------------------------------------------------
 # TESTSUITE:

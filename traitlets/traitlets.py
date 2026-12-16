@@ -4324,10 +4324,14 @@ class UseEnum(TraitType[t.Any, t.Any]):
             if value2 is not Undefined:
                 return value2
         elif isinstance(value, str):
-            # -- CONVERT: name or scoped_name (as string) => enum_value (item)
+            # -- CONVERT: name, scoped_name, or enum value (as string) => enum_value (item)
             value2 = self.select_by_name(value)
             if value2 is not Undefined:
                 return value2
+            try:
+                return self.enum_class(value)
+            except (ValueError, TypeError):
+                pass
         elif value is None:
             if self.allow_none:
                 return None
