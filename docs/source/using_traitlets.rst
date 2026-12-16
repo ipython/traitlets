@@ -44,6 +44,27 @@ subclasses:
     TraitError: The 'bar' trait of a Foo instance must be an int,
     but a value of '3' <class 'str'> was specified
 
+Read-only traits
+----------------
+
+Trait attributes initialized with ``read_only=True`` can only be set with
+the :meth:`~traitlets.HasTraits.set_trait` method. Attempts to directly
+modify a read-only trait attribute raise a :exc:`~traitlets.TraitError`.
+
+.. code:: python
+
+    from traitlets import HasTraits, Int
+
+
+    class Foo(HasTraits):
+        bar = Int(0, read_only=True)
+
+
+    foo = Foo()
+    foo.bar = 1  # raises a TraitError
+    foo.set_trait("bar", 1)
+    assert foo.bar == 1
+
 observe
 -------
 

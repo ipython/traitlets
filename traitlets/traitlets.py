@@ -547,6 +547,7 @@ class TraitType(BaseDescriptor, t.Generic[G, S]):
 
     metadata: dict[str, t.Any] = {}
     allow_none: bool = False
+    #: If True, direct modification raises TraitError; use HasTraits.set_trait.
     read_only: bool = False
     info_text: str = "any value"
     default_value: t.Any = Undefined
@@ -566,7 +567,9 @@ class TraitType(BaseDescriptor, t.Generic[G, S]):
         values that are normally valid. The default is up to the subclass.
         For most trait types, the default value for ``allow_none`` is False.
 
-        If *read_only* is True, attempts to directly modify a trait attribute raises a TraitError.
+        If *read_only* is True, attempts to directly modify a trait attribute
+        raise a :exc:`TraitError`. Read-only trait attributes can only be set
+        with :meth:`HasTraits.set_trait`.
 
         If *help* is a string, it documents the attribute's purpose.
 
@@ -1803,7 +1806,12 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
             trait.instance_init(self)
 
     def set_trait(self, name: str, value: t.Any) -> None:
-        """Forcibly sets trait attribute, including read-only attributes."""
+        """Forcibly sets trait attribute, including read-only attributes.
+
+        Trait attributes initialized with ``read_only=True`` can only be set
+        with this method. Attempts to directly modify a read-only trait
+        attribute raise a :exc:`TraitError`.
+        """
         cls = self.__class__
         if not self.has_trait(name):
             raise TraitError(f"Class {cls.__name__} does not have a trait named {name}")
