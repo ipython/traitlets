@@ -96,6 +96,45 @@ def test_emit_alias_help(app):
     assert "-v, --verbose=<Unicode>" in text
 
 
+@pytest.mark.parametrize(
+    "alias, definition, option, label",
+    [
+        ("x", "Extension.value", "-x", "-x"),
+        (
+            ("external-value", "x"),
+            ("Extension.value", "Set the extension value."),
+            "--external-value",
+            "-x, --external-value",
+        ),
+    ],
+)
+def test_help_for_alias_to_unregistered_class(app, capsys, alias, definition, option, label):
+    class Extension(Configurable):
+        value = Unicode().tag(config=True)
+
+    app.aliases = {**app.aliases, alias: definition}
+    app.parse_command_line([f"{option}=configured"])
+    assert Extension(config=app.config).value == "configured"
+
+    with pytest.raises(SystemExit) as error:
+        app.parse_command_line(["--help"])
+    assert error.value.code == 0
+    text = capsys.readouterr().out
+    assert f"{label}=<value>" in text
+    assert "Equivalent to: [--Extension.value]" in text
+    assert ("Set the extension value." in text) == isinstance(definition, tuple)
+    assert "--name=<Unicode>" in text
+    assert "The name to use." in text
+
+
+def test_emit_alias_help_for_nested_unregistered_class(app):
+    app.aliases = {"external-value": "Group.Extension.value"}
+    assert list(app.emit_alias_help()) == [
+        "--external-value=<value>",
+        "    Equivalent to: [--Group.Extension.value]",
+    ]
+
+
 def test_emit_alias_help_without_aliases():
     assert list(BareApp().emit_alias_help()) == []
 
