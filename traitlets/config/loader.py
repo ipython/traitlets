@@ -562,7 +562,7 @@ class FileConfigLoader(ConfigLoader):
 class JSONFileConfigLoader(FileConfigLoader):
     """A JSON file loader for config
 
-    Can also act as a context manager that rewrite the configuration file to disk on exit.
+    As a context manager, it rewrites the configuration file only on successful exit.
 
     Example::
 
@@ -610,6 +610,9 @@ class JSONFileConfigLoader(FileConfigLoader):
         In case of any error, we do not want to write the potentially broken
         configuration to disk.
         """
+        if exc_type is not None:
+            return
+
         self.config.version = 1
         import json
 
