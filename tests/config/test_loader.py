@@ -10,6 +10,7 @@ import pickle
 from itertools import chain
 from tempfile import mkstemp
 from unittest import TestCase
+from unittest.mock import patch
 
 import pytest
 
@@ -95,6 +96,26 @@ class TestFileCL(TestCase):
         cl = JSONFileConfigLoader(fname, log=log)
         config = cl.load_config()
         self._check_conf(config)
+
+    def test_json_utf8(self):
+        fd, fname = mkstemp(".json", prefix="μnïcø∂e")
+        f = os.fdopen(fd, "wb")
+        f.write('{"label": "été 😀"}'.encode())
+        f.close()
+
+        original_open = open
+
+        def open_with_cp1252(*args, **kwargs):
+            kwargs.setdefault("encoding", "cp1252")
+            return original_open(*args, **kwargs)
+
+        with patch("builtins.open", side_effect=open_with_cp1252):
+            cl = JSONFileConfigLoader(fname, log=log)
+            config = cl.load_config()
+            self.assertEqual(config.label, "été 😀")
+
+            with cl as config:
+                config.label = "été 😀"
 
     def test_context_manager(self):
         fd, fname = mkstemp(".json", prefix="μnïcø∂e")
