@@ -112,8 +112,8 @@ class TestFileCL(TestCase):
         self.assertEqual(cl.config.MyAttr.value, value)
 
         # check that another loader does see the change
-        _ = JSONFileConfigLoader(fname, log=log)
-        self.assertEqual(cl.config.MyAttr.value, value)
+        saved = JSONFileConfigLoader(fname, log=log).load_config()
+        self.assertEqual(saved.MyAttr.value, value)
 
     def test_json_context_bad_write(self):
         fd, fname = mkstemp(".json", prefix="μnïcø∂e")
@@ -178,6 +178,23 @@ class TestFileCL(TestCase):
         cl = JSONFileConfigLoader(fname, log=log)
         with self.assertRaises(ValueError):
             cl.load_config()
+
+
+@pytest.mark.parametrize("value", [2, object()], ids=["serializable", "unserializable"])
+def test_json_context_does_not_save_on_exception(tmp_path, value):
+    path = tmp_path / "config.json"
+    original = b'{"A": {"b": 1}}'
+    path.write_bytes(original)
+
+    def update_config():
+        with JSONFileConfigLoader(str(path)) as config:
+            config.A.b = value
+            raise RuntimeError("update failed")
+
+    with pytest.raises(RuntimeError, match="update failed"):
+        update_config()
+
+    assert path.read_bytes() == original
 
 
 def _parse_int_or_str(v):
