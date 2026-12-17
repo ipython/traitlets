@@ -2175,7 +2175,7 @@ class Type(ClassBasedTraitType[G, S]):
             except ImportError as e:
                 raise TraitError(
                     f"The '{self.name}' trait of {obj} instance must be a type, but "
-                    f"{value!r} could not be imported"
+                    f"{value!r} could not be imported: {e}"
                 ) from e
         try:
             if issubclass(value, self.klass):  # type:ignore[arg-type]
