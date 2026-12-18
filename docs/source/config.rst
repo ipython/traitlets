@@ -346,6 +346,17 @@ to configure this class in a configuration file
     c.School.name = "coolname"
     c.School.ranking = 10
 
+The loader supplies ``c`` when it executes the configuration file. A linter
+that checks the file on its own may report an undefined name. The loader also
+supplies ``get_config()``, which returns the same configuration object. Assign
+its result to ``c`` to keep the undefined-name suppression on one line:
+
+.. code-block:: python
+
+    c = get_config()  # noqa: F821
+    c.School.name = "coolname"
+    c.School.ranking = 10
+
 After this configuration file is loaded, the values set in it will override
 the class defaults anytime a :class:`School` is created.  Furthermore,
 these attributes will be type checked and validated anytime they are set.
