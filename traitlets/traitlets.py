@@ -3430,7 +3430,7 @@ class Container(Instance[T]):
 
     def __init__(
         self,
-        trait: t.Any | None = None,
+        trait: t.Any | None = Undefined,
         default_value: t.Any = Undefined,
         help: str | None = None,
         read_only: bool | None = None,
@@ -3465,8 +3465,11 @@ class Container(Instance[T]):
 
         """
 
-        # allow List([values]):
-        if trait is not None and default_value is Undefined and not is_trait(trait):
+        # allow List([values]): a lone non-trait arg is the default value,
+        # including None (#366); no arg at all leaves trait as None
+        if trait is Undefined:
+            trait = None
+        elif default_value is Undefined and not is_trait(trait):
             default_value = trait
             trait = None
 
@@ -3619,7 +3622,7 @@ class List(Container[list[T]]):
 
     def __init__(
         self,
-        trait: list[T] | tuple[T] | set[T] | Sentinel | TraitType[T, t.Any] | None = None,
+        trait: list[T] | tuple[T] | set[T] | Sentinel | TraitType[T, t.Any] | None = Undefined,
         default_value: list[T] | tuple[T] | set[T] | Sentinel | None = Undefined,
         minlen: int = 0,
         maxlen: int = sys.maxsize,
@@ -3687,7 +3690,7 @@ class Set(Container[set[t.Any]]):
     # Redefine __init__ just to make the docstring more accurate.
     def __init__(
         self,
-        trait: t.Any = None,
+        trait: t.Any = Undefined,
         default_value: t.Any = Undefined,
         minlen: int = 0,
         maxlen: int = sys.maxsize,
@@ -3900,7 +3903,7 @@ class Dict(Instance["dict[K, V]"]):
 
     def __init__(
         self,
-        value_trait: TraitType[t.Any, t.Any] | dict[K, V] | Sentinel | None = None,
+        value_trait: TraitType[t.Any, t.Any] | dict[K, V] | Sentinel | None = Undefined,
         per_key_traits: t.Any = None,
         key_trait: TraitType[t.Any, t.Any] | None = None,
         default_value: dict[K, V] | Sentinel | None = Undefined,
@@ -3943,6 +3946,10 @@ class Dict(Instance["dict[K, V]"]):
 
         """
 
+        _value_trait_unset = value_trait is Undefined
+        if _value_trait_unset:
+            value_trait = None
+
         # handle deprecated keywords
         trait = kwargs.pop("trait", None)
         if trait is not None:
@@ -3969,8 +3976,9 @@ class Dict(Instance["dict[K, V]"]):
                 stacklevel=2,
             )
 
-        # Handling positional arguments
-        if default_value is Undefined and value_trait is not None:
+        # Handling positional arguments: a lone non-trait arg is the
+        # default value, including None (#366)
+        if default_value is Undefined and not _value_trait_unset:
             if not is_trait(value_trait):
                 assert not isinstance(value_trait, TraitType)
                 default_value = value_trait

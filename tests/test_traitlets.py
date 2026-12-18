@@ -1857,6 +1857,17 @@ def test_allow_none_default_value(Trait):
     assert c.t is None
 
 
+@pytest.mark.parametrize("Trait", (List, Set, Dict))  # noqa: PT007
+def test_allow_none_positional_default_value(Trait):
+    # a single positional arg is taken as default_value (#366),
+    # so None should behave the same as default_value=None
+    class C(HasTraits):
+        t = Trait(None, allow_none=True)
+
+    c = C()
+    assert c.t is None
+
+
 @pytest.mark.parametrize(
     "Trait, default_value",
     ((List, []), (Tuple, ()), (Set, set()), (Dict, {}), (Integer, 0), (Unicode, "")),  # noqa: PT007
