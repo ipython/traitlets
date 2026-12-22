@@ -17,6 +17,11 @@ following things:
       A default value, if one makes sense for this trait type. If there is no
       obvious default, don't provide this.
 
+   .. method:: make_dynamic_default()
+
+      Return a fresh default for each instance. ``TraitType.default()``
+      calls this method only when ``default_value`` is ``Undefined``.
+
    .. method:: validate(obj, value)
 
       Check whether a given value is valid. If it is, it should return the value
@@ -30,3 +35,26 @@ For instance, here's the definition of the :class:`TCPAddress` trait:
 
 .. literalinclude:: /../../traitlets/traitlets.py
    :pyobject: TCPAddress
+
+Mutable defaults
+----------------
+
+If you set ``default_value = []`` on a custom trait, all instances that use
+the default share the same list. Instead, define ``make_dynamic_default``
+to create a separate list for each instance:
+
+.. code-block:: python
+
+   from traitlets import HasTraits, TraitType
+
+   class History(TraitType):
+       def make_dynamic_default(self):
+           return []
+
+   class Session(HasTraits):
+       history = History()
+
+   first, second = Session(), Session()
+   first.history.append("start")
+   assert first.history == ["start"]
+   assert second.history == []
