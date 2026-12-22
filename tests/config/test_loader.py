@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import os
 import pickle
+from functools import partial
 from itertools import chain
 from tempfile import mkstemp
 from unittest import TestCase
@@ -66,6 +67,16 @@ import logging
 
 log = logging.getLogger("devnull")
 log.setLevel(0)
+
+
+def test_json_loader_reads_utf8_under_cp1252_default(tmp_path, monkeypatch):
+    path = tmp_path / "config.json"
+    path.write_text('{"label": "😀"}', encoding="utf-8")
+    monkeypatch.setattr(
+        "traitlets.config.loader.open", partial(open, encoding="cp1252"), raising=False
+    )
+
+    assert JSONFileConfigLoader(str(path)).load_config().label == "😀"
 
 
 class TestFileCL(TestCase):

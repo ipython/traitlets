@@ -585,7 +585,7 @@ class JSONFileConfigLoader(FileConfigLoader):
     def _read_file_as_dict(self) -> dict[str, t.Any]:
         import json
 
-        with open(self.full_filename) as f:
+        with open(self.full_filename, encoding="utf-8") as f:
             return t.cast("dict[str, t.Any]", json.load(f))
 
     def _convert_to_config(self, dictionary: dict[str, t.Any]) -> Config:
