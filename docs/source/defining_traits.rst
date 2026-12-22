@@ -47,12 +47,15 @@ to create a separate list for each instance:
 
    from traitlets import HasTraits, TraitType
 
+
    class History(TraitType):
        def make_dynamic_default(self):
            return []
 
+
    class Session(HasTraits):
        history = History()
+
 
    first, second = Session(), Session()
    first.history.append("start")
