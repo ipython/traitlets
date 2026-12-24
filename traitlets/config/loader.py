@@ -125,18 +125,15 @@ class LazyConfigValue(HasTraits):
             if ``other`` is also lazy, a reified container otherwise.
         """
         if isinstance(other, LazyConfigValue):
-            other._extend.extend(self._extend)
-            self._extend = other._extend
-
-            self._prepend.extend(other._prepend)
-
-            other._inserts.extend(self._inserts)
-            self._inserts = other._inserts
-
+            # Configurable instances may merge the same source configs repeatedly.
+            merged = LazyConfigValue()
+            merged._extend = other._extend + self._extend
+            merged._prepend = self._prepend + other._prepend
+            merged._inserts = other._inserts + self._inserts
+            merged._update = copy.copy(other._update)
             if self._update:
-                other.update(self._update)
-                self._update = other._update
-            return self
+                merged.update(self._update)
+            return merged
         else:
             # other is a container, reify now.
             return self.get_value(other)
