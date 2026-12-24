@@ -819,6 +819,16 @@ class TestConfigContainers(TestCase):
         obj = Containers(config=c)
         self.assertEqual(obj.d, {"a": "b", "c": "d", "e": "f"})
 
+    def test_repeated_lazy_config_merge_does_not_grow(self):
+        c = Config()
+        c.Foo.flist.append("foo")
+        c.Bar.flist.append("bar")
+
+        for _ in range(5):
+            assert Bar(config=c).flist == ["foo", "bar"]
+            assert c.Foo.flist.to_dict() == {"extend": ["foo"]}
+            assert c.Bar.flist.to_dict() == {"extend": ["bar"]}
+
     def test_update_twice(self):
         c = Config()
         c.MyConfigurable.a = 5

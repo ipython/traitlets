@@ -726,6 +726,51 @@ class TestConfig(TestCase):
 
         self.assertEqual(c.Foo.trait._prepend, [0, 1])
 
+    def test_merge_lazy_list_preserves_inputs(self):
+        earlier = LazyConfigValue()
+        earlier.append("early append")
+        earlier.prepend(["early prepend"])
+        earlier.insert(0, "early insert")
+        later = LazyConfigValue()
+        later.append("late append")
+        later.prepend(["late prepend"])
+        later.insert(1, "late insert")
+
+        for _ in range(3):
+            merged = later.merge_into(earlier)
+            assert merged.get_value(["default"]) == [
+                "late prepend",
+                "early prepend",
+                "early insert",
+                "late insert",
+                "default",
+                "early append",
+                "late append",
+            ]
+        assert earlier.get_value(["default"]) == [
+            "early prepend",
+            "early insert",
+            "default",
+            "early append",
+        ]
+        assert later.get_value(["default"]) == [
+            "late prepend",
+            "default",
+            "late insert",
+            "late append",
+        ]
+
+    def test_merge_lazy_update_preserves_inputs(self):
+        earlier = LazyConfigValue()
+        earlier.update({"shared": "earlier", "early": 1})
+        later = LazyConfigValue()
+        later.update({"shared": "later", "late": 2})
+
+        merged = later.merge_into(earlier)
+        assert merged.get_value({}) == {"shared": "later", "early": 1, "late": 2}
+        assert earlier.get_value({}) == {"shared": "earlier", "early": 1}
+        assert later.get_value({}) == {"shared": "later", "late": 2}
+
     def test_merge_multi_lazy_update_I(self):
         """
         With multiple config files (systemwide and users), we want compounding.
