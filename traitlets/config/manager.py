@@ -16,16 +16,22 @@ from traitlets.traitlets import Unicode
 def recursive_update(target: dict[Any, Any], new: dict[Any, Any]) -> None:
     """Recursively update one dictionary using another.
 
-    None values will delete their keys.
+    None values will delete their keys. A non-empty nested update can replace
+    an existing non-dictionary value.
     """
     for k, v in new.items():
         if isinstance(v, dict):
-            if k not in target:
-                target[k] = {}
-            recursive_update(target[k], v)
-            if not target[k]:
-                # Prune empty subdicts
-                del target[k]
+            previous = target.get(k)
+            if isinstance(previous, dict):
+                recursive_update(previous, v)
+                if not previous:
+                    # Prune empty subdicts, but do not delete an existing scalar.
+                    del target[k]
+            else:
+                replacement: dict[Any, Any] = {}
+                recursive_update(replacement, v)
+                if replacement:
+                    target[k] = replacement
 
         elif v is None:
             target.pop(k, None)
