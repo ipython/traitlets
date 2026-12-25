@@ -777,7 +777,10 @@ class TraitType(BaseDescriptor, t.Generic[G, S]):
             return value
         if hasattr(self, "validate"):
             value = self.validate(obj, value)
-        if obj._cross_validation_lock is False:
+        # obj is None when validating without an owner, e.g.
+        # Container.from_string() validating its elements: there is no
+        # cross-validation to run in that case
+        if obj is not None and obj._cross_validation_lock is False:
             value = self._cross_validate(obj, value)
         return value  # type:ignore[no-any-return]
 
