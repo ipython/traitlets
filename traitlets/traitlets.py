@@ -1532,7 +1532,13 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
                     trait = getattr(self.__class__, name)
                     current_value = getattr(self, name)
                     value = trait._cross_validate(self, current_value)
-                    if value is not current_value:
+                    # A cross-validator can edit a list or dict in place and
+                    # return the same object, so its result is always checked.
+                    if (
+                        value is not current_value
+                        or name in self._trait_validators
+                        or hasattr(self, f"_{name}_validate")
+                    ):
                         self.set_trait(name, value)
             except TraitError:
                 # Roll back in case of TraitError during final cross validation.
