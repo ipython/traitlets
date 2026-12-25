@@ -3210,6 +3210,18 @@ def test_union_of_list_and_dict_from_string(s, expected, allow_none):
     _from_string_test(Union([List(), Dict()], allow_none=allow_none), s, expected)
 
 
+def test_typed_container_from_string():
+    # element validation runs without an owner here (obj=None), which used
+    # to crash with AttributeError on _cross_validation_lock
+    assert List(Int).from_string("[1, 2]") == [1, 2]
+    assert Set(Int).from_string("{1, 2}") == {1, 2}
+    assert Tuple(Int, Unicode).from_string("(1, 'a')") == (1, "a")
+    assert Dict(key_trait=Unicode, value_trait=Int).from_string("{'a': 1}") == {"a": 1}
+    assert Union([List(Int), Int()]).from_string("[1, 2]") == [1, 2]
+    with pytest.raises(TraitError):
+        List(Int).from_string("['a']")
+
+
 def test_all_attribute():
     """Verify all trait types are added to `traitlets.__all__`"""
     names = dir(traitlets)
