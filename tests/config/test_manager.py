@@ -99,3 +99,23 @@ def test_update_merges_into_the_stored_section(tmp_path):
     result = mgr.update("section", {"a": {"c": 2}, "drop-me": None})
     assert result == {"a": {"b": 1, "c": 2}}
     assert mgr.get("section") == {"a": {"b": 1, "c": 2}}
+
+
+@pytest.mark.parametrize("previous", ["legacy", ["legacy"], 0, None])
+def test_update_replaces_a_stored_non_dict_with_an_object(tmp_path, previous):
+    mgr = BaseJSONConfigManager(config_dir=str(tmp_path))
+    mgr.set("section", {"nested": {"option": previous, "keep": 1}})
+
+    updated = mgr.update("section", {"nested": {"option": {"value": 2, "absent": None}}})
+
+    assert updated == {"nested": {"option": {"value": 2}, "keep": 1}}
+    assert mgr.get("section") == updated
+
+
+@pytest.mark.parametrize("patch", [{}, {"absent": None}])
+def test_recursive_update_noop_does_not_replace_a_non_dict(patch):
+    target = {"option": "legacy"}
+
+    recursive_update(target, {"option": patch})
+
+    assert target == {"option": "legacy"}
