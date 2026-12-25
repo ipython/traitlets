@@ -476,6 +476,16 @@ class TestArgParseKVCL(TestKeyValueCL):
             assert config.Class.trait == ["1", "2", "3", "4"]
             assert cl.extra_args == ["a", "b", "c"]
 
+    def test_literal_dash_and_placeholder_arguments(self):
+        cl = self.klass(log=log)
+        for value in ("-", "__DASH__"):
+            with self.subTest(value=value):
+                config = cl.load_config(
+                    ["--Class.trait", value, "__DASH__", "-", "--", "__DASH__", "-"]
+                )
+                assert config.Class.trait == value
+                assert cl.extra_args == ["__DASH__", "-", "__DASH__", "-"]
+
     def test_split_positional(self):
         """Splitting positionals across flags is no longer allowed in traitlets 5"""
         cl = self.klass(log=log)  # type:ignore
