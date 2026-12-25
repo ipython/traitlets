@@ -724,7 +724,6 @@ class CommandLineConfigLoader(ConfigLoader):
 class_trait_opt_pattern = re.compile(r"^\-?\-[A-Za-z][\w]*(\.[\w]+)*$")
 
 _DOT_REPLACEMENT = "__DOT__"
-_DASH_REPLACEMENT = "__DASH__"
 
 
 class _KVAction(argparse.Action):
@@ -742,7 +741,6 @@ class _KVAction(argparse.Action):
     ) -> None:
         if isinstance(values, str):
             values = [values]
-        values = ["-" if v is _DASH_REPLACEMENT else v for v in values]
         items = getattr(namespace, self.dest, None)
         if items is None:
             items = DeferredConfigList()
@@ -941,8 +939,6 @@ class ArgParseConfigLoader(CommandLineConfigLoader):
                     unpacked_aliases["--" + al] = "--" + alias_target
 
         def _replace(arg: str) -> str:
-            if arg == "-":
-                return _DASH_REPLACEMENT
             for k, v in unpacked_aliases.items():
                 if arg == k:
                     return v
@@ -1089,7 +1085,7 @@ class KVArgParseConfigLoader(ArgParseConfigLoader):
 
         for lhs, rhs in vars(self.parsed_data).items():
             if lhs == "extra_args":
-                self.extra_args = ["-" if a == _DASH_REPLACEMENT else a for a in rhs] + extra_args
+                self.extra_args = rhs + extra_args
                 continue
             if lhs == "_flags":
                 # _flags will be handled later
