@@ -1530,8 +1530,16 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
                 # Cross validate final values when context is released.
                 for name in list(cache.keys()):
                     trait = getattr(self.__class__, name)
-                    value = trait._cross_validate(self, getattr(self, name))
-                    self.set_trait(name, value)
+                    current_value = getattr(self, name)
+                    value = trait._cross_validate(self, current_value)
+                    # A cross-validator can edit a list or dict in place and
+                    # return the same object, so its result is always checked.
+                    if (
+                        value is not current_value
+                        or name in self._trait_validators
+                        or hasattr(self, f"_{name}_validate")
+                    ):
+                        self.set_trait(name, value)
             except TraitError:
                 # Roll back in case of TraitError during final cross validation.
                 self.notify_change = lambda x: None  # type:ignore[method-assign, assignment]  # noqa: ARG005
