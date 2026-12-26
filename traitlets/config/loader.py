@@ -199,7 +199,7 @@ class LazyConfigValue(HasTraits):
             d["extend"] = self._extend
         if self._prepend:
             d["prepend"] = self._prepend
-        elif self._inserts:
+        if self._inserts:
             d["inserts"] = self._inserts
         return d
 
