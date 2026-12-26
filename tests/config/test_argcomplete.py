@@ -6,6 +6,7 @@ Tests for argcomplete handling by traitlets.config.application.Application
 # Distributed under the terms of the Modified BSD License.
 from __future__ import annotations
 
+import argparse
 import io
 import os
 import typing as t
@@ -16,6 +17,7 @@ argcomplete = pytest.importorskip("argcomplete")
 
 from traitlets import Unicode
 from traitlets.config.application import Application
+from traitlets.config.argcomplete_config import ExtendedCompletionFinder
 from traitlets.config.configurable import Configurable
 from traitlets.config.loader import KVArgParseConfigLoader
 
@@ -130,6 +132,11 @@ class TestArgcomplete:
             raise RuntimeError(f"Unexpected exit code {cm.value}")
         out = strio.getvalue()
         return out.split(self.IFS)
+
+    def test_readline_completion(self):
+        finder = ExtendedCompletionFinder(argparse.ArgumentParser(), append_space=False)
+        finder.config_classes = [Application]
+        assert finder.rl_complete("--Application.log_le", 0) == "--Application.log_level"
 
     def test_complete_simple_app(self, argcomplete_on):
         app = ArgcompleteApp()
