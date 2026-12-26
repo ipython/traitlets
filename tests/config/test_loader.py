@@ -643,6 +643,14 @@ class TestConfig(TestCase):
         assert isinstance(foo, LazyConfigValue)
         self.assertIn("foo", cfg)
 
+    def test_lazy_list_prepend_and_insert(self):
+        value = LazyConfigValue()
+        value.insert(1, "middle")
+        value.prepend(["first"])
+
+        assert value.to_dict() == {"prepend": ["first"], "inserts": [(1, "middle")]}
+        assert value.get_value(["second"]) == ["first", "second", "middle"]
+
     def test_merge_no_copies(self):
         c = Config()
         c2 = Config()
