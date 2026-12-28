@@ -33,7 +33,9 @@ Application: :class:`~traitlets.config.Application`
     of the application and know how to configure themselves given the
     configuration object.
 
-    Applications always have a `log` attribute that is a configured Logger.
+    By default, the ``log`` trait holds a :class:`logging.Logger` named
+    after the application class. For example, an instance of
+    ``class MyApp(Application)`` uses ``logging.getLogger("MyApp")``.
     This allows centralized logging configuration per-application.
 
 Configurable: :class:`~traitlets.config.Configurable`
