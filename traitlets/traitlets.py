@@ -3149,13 +3149,13 @@ class Bool(TraitType[G, S]):
     def from_string(self, s: str) -> G:
         if self.allow_none and s == "None":
             return None  # type:ignore[return-value]
-        s = s.lower()
-        if s in {"true", "1"}:
+        normalized = s.lower()
+        if normalized in {"true", "1"}:
             return True  # type:ignore[return-value]
-        elif s in {"false", "0"}:
+        elif normalized in {"false", "0"}:
             return False  # type:ignore[return-value]
         else:
-            raise ValueError("%r is not 1, 0, true, or false")
+            raise ValueError(f"{s!r} is not 1, 0, true, or false")
 
     def subclass_init(self, cls: type[t.Any]) -> None:
         pass  # fully opt out of instance_init

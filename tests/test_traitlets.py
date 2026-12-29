@@ -3051,6 +3051,11 @@ def test_bool_from_string(s, expected):
     _from_string_test(Bool, s, expected)
 
 
+def test_bool_parse_error_preserves_input_case():
+    with pytest.raises(ValueError, match="'TruEish'"):
+        Bool().from_string("TruEish")
+
+
 @pytest.mark.parametrize(
     "s, expected",
     [
