@@ -4165,7 +4165,7 @@ class TCPAddress(TraitType[G, S]):
         @t.overload
         def __init__(
             self: TCPAddress[tuple[str, int], tuple[str, int]],
-            default_value: bool | Sentinel = ...,
+            default_value: tuple[str, int] | Sentinel = ...,
             allow_none: Literal[False] = ...,
             read_only: bool | None = ...,
             help: str | None = ...,
@@ -4176,7 +4176,7 @@ class TCPAddress(TraitType[G, S]):
         @t.overload
         def __init__(
             self: TCPAddress[tuple[str, int] | None, tuple[str, int] | None],
-            default_value: bool | Sentinel | None = ...,
+            default_value: tuple[str, int] | Sentinel | None = ...,
             allow_none: Literal[True] = ...,
             read_only: bool | None = ...,
             help: str | None = ...,
@@ -4187,7 +4187,7 @@ class TCPAddress(TraitType[G, S]):
         def __init__(
             self: TCPAddress[tuple[str, int] | None, tuple[str, int] | None]
             | TCPAddress[tuple[str, int], tuple[str, int]],
-            default_value: bool | Sentinel | None = Undefined,
+            default_value: tuple[str, int] | Sentinel | None = Undefined,
             allow_none: Literal[True, False] = False,
             read_only: bool | None = None,
             help: str | None = None,

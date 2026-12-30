@@ -405,8 +405,12 @@ def mypy_tcp_typing() -> None:
     class T(HasTraits):
         tcp = TCPAddress()
         otcp = TCPAddress(None, allow_none=True)
+        server = TCPAddress(("localhost", 8888))
+        optional_server = TCPAddress(default_value=("localhost", 8888), allow_none=True)
 
     t = T()
+    reveal_type(t.server)  # R: tuple[str, int]
+    reveal_type(t.optional_server)  # R: tuple[str, int] | None
     reveal_type(t.tcp)  # R: tuple[str, int]
     reveal_type(
         T.tcp  # R: traitlets.traitlets.TCPAddress[tuple[str, int], tuple[str, int]]
