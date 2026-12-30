@@ -17,9 +17,9 @@ Assigning a trait class directly to a class attribute, or passing one as the
 .. code:: python
 
     class Foo(HasTraits):
-        bar = Int       # deprecated
-        baz = Int()     # ok
-        old = List(trait=Int)    # deprecated
+        bar = Int  # deprecated
+        baz = Int()  # ok
+        old = List(trait=Int)  # deprecated
         new = List(trait=Int())  # ok
 
 Separation of metadata and keyword arguments in ``TraitType`` constructors
