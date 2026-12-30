@@ -7,6 +7,21 @@ configuring traitlets and a couple of other changes.
 However, it is a backward-compatible release and the deprecated APIs
 will be supported for some time.
 
+Trait declarations must be instances
+------------------------------------
+
+Trait declarations should use trait instances rather than trait classes.
+Assigning a trait class directly to a class attribute, or passing one as the
+``trait`` argument, is deprecated. Instantiate the trait instead:
+
+.. code:: python
+
+    class Foo(HasTraits):
+        bar = Int       # deprecated
+        baz = Int()     # ok
+        old = List(trait=Int)    # deprecated
+        new = List(trait=Int())  # ok
+
 Separation of metadata and keyword arguments in ``TraitType`` constructors
 --------------------------------------------------------------------------
 
