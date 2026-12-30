@@ -305,6 +305,16 @@ Python configuration Files
 --------------------------
 
 A Python configuration file is a pure Python file that populates a configuration object.
+
+.. warning::
+
+    Python configuration files are executed as Python code with the permissions
+    of the running application. They are not sandboxed, and trait validation
+    does not restrict the code they can execute. Only load Python configuration
+    files that you trust, including files loaded through ``load_subconfig``.
+    JSON configuration files are parsed as data rather than executed as Python
+    code, although their values can still affect application behavior.
+
 This configuration object is a :class:`~traitlets.config.Config` instance.
 It is available inside the config file as ``c``, and you simply set
 attributes on this. All you have to know is:
