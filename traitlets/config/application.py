@@ -985,11 +985,19 @@ class Application(SingletonConfigurable):
         self.log.debug('Looping through config variables with prefix "%s"', PREFIX)
 
         for k, v in os.environ.items():
-            if k.startswith(PREFIX):
+            # Only variables of the form PREFIX__Section__key belong to
+            # this application. Matching the bare prefix would also pick
+            # up unrelated variables that merely start with the same
+            # letters (e.g. MYAPP_CONFIG_DIR, or MYAPP2__Section__key
+            # belonging to another application), and the former has no
+            # "__" separator to split on.
+            if k.startswith(PREFIX + "__"):
                 self.log.debug('Seeing environ "%s"="%s"', k, v)
                 # use __ instead of . as separator in env variable.
                 # Warning, case sensitive !
-                _, *path, key = k.split("__")
+                *path, key = k[len(PREFIX) + 2 :].split("__")
+                if not key or not all(path):
+                    continue
                 section = new_config
                 for p in path:
                     section = section[p]
