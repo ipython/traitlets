@@ -1503,6 +1503,9 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
             yield
             return
         else:
+            # Notifications use the static default for an unset trait and may
+            # be suppressed entirely when the new value equals that default.
+            initial_values = self._trait_values.copy()
             cache: dict[str, list[Bunch]] = {}
 
             def compress(past_changes: list[Bunch] | None, change: Bunch) -> list[Bunch]:
@@ -1533,16 +1536,7 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
                     value = trait._cross_validate(self, getattr(self, name))
                     self.set_trait(name, value)
             except TraitError:
-                # Roll back in case of TraitError during final cross validation.
-                self.notify_change = lambda x: None  # type:ignore[method-assign, assignment]  # noqa: ARG005
-                for name, changes in cache.items():
-                    for change in changes[::-1]:
-                        # TODO: Separate in a rollback function per notification type.
-                        if change.type == "change":
-                            if change.old is not Undefined:
-                                self.set_trait(name, change.old)
-                            else:
-                                self._trait_values.pop(name)
+                self._trait_values = initial_values
                 cache = {}
                 raise
             finally:
