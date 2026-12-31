@@ -207,6 +207,98 @@ Sometimes it may be impossible to transition between valid states for a
 cross validation until the context manager is released. If a validation error
 occurs, changes are rolled back to the initial state.
 
+Holding notifications across a range update
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Consider a chart with a lower and an upper limit. Moving the entire range
+from 0-10 to 20-30 would temporarily put the lower limit above the upper
+limit if we set the lower one first. A validator can check both limits
+when the batch ends.
+
+.. code:: python
+
+    from traitlets import HasTraits, Int, TraitError, validate
+
+
+    class Axis(HasTraits):
+        low = Int(0)
+        high = Int(10)
+
+        @validate("low")
+        def _check_low(self, proposal):
+            if proposal["value"] > self.high:
+                raise TraitError("low exceeds high")
+            return proposal["value"]
+
+        @validate("high")
+        def _check_high(self, proposal):
+            if proposal["value"] < self.low:
+                raise TraitError("high is below low")
+            return proposal["value"]
+
+
+    axis = Axis()
+    updates = []
+
+
+    def record(change):
+        updates.append((change.name, change.old, change.new))
+
+
+    axis.observe(record, names=["low", "high"])
+
+The attributes change immediately inside the block. Observers wait until
+the outermost block exits. Successive assignments to the same trait are
+combined into a single change from its original to its final value.
+
+.. code:: python
+
+    with axis.hold_trait_notifications():
+        axis.low = 15
+        with axis.hold_trait_notifications():
+            axis.low = 20
+            axis.high = 30
+        assert (axis.low, axis.high) == (20, 30)
+        assert updates == []
+
+    assert sorted(updates) == [("high", 10, 30), ("low", 0, 20)]
+
+A failed update
+^^^^^^^^^^^^^^^
+
+Catch the validation error **outside** the block. Both assignments below
+are valid integers. Cross-validation rejects the pair when the block exits.
+
+.. code:: python
+
+    updates.clear()
+    try:
+        with axis.hold_trait_notifications():
+            axis.low = 50
+            axis.high = 40
+    except TraitError:
+        pass
+
+    assert (axis.low, axis.high) == (20, 30)
+    assert updates == []
+
+Once the block exits, ordinary notification delivery resumes. Use the
+same callback and trait names to stop recording changes.
+
+.. code:: python
+
+    axis.high = 35
+    assert updates == [("high", 30, 35)]
+
+    axis.unobserve(record, names=["low", "high"])
+    axis.high = 40
+    assert updates == [("high", 30, 35)]
+
+Keep side effects such as writing a file in observers rather than
+validators. A rollback restores trait values, but it cannot undo external
+work. An exception raised by an observer during delivery occurs after
+cross-validation has already completed.
+
 Custom Events
 -------------
 
