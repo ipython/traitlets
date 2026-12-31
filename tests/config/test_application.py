@@ -986,6 +986,24 @@ def test_get_logger_after_application():
     assert traitlets.log.get_logger() is fallback
 
 
+def test_load_config_environ_ignores_unrelated_prefixes(monkeypatch):
+    class EnvApp(Application):
+        name = Unicode("myapp")
+        label = Unicode("default").tag(config=True)
+
+    # Only MYAPP__Section__key belongs to this application. Variables
+    # that merely start with the same letters must be ignored: the
+    # single-underscore one used to crash load_config_environ(), and
+    # the MYAPP2 one used to be applied as if it were ours.
+    monkeypatch.setenv("MYAPP_CONFIG_DIR", "/tmp/somewhere")
+    monkeypatch.setenv("MYAPP2__EnvApp__label", "from-other-app")
+    monkeypatch.setenv("MYAPP__EnvApp__label", "mine")
+
+    app = EnvApp()
+    app.load_config_environ()
+    assert app.label == "mine"
+
+
 if __name__ == "__main__":
     # for test_help_output:
     MyApp.launch_instance()
