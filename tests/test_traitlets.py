@@ -2418,6 +2418,45 @@ def test_hold_trait_notifications():
     assert t.b == 0
 
 
+@pytest.mark.parametrize("high", [4, 1])
+def test_hold_trait_notifications_rolls_back_unset_default(high):
+    class Range(HasTraits):
+        low = Int(0)
+        high = Int(1)
+
+        @default("high")
+        def _default_high(self):
+            return 100
+
+        @validate("low")
+        def _check_low(self, proposal):
+            if proposal.value > self.high:
+                raise TraitError("low > high")
+            return proposal.value
+
+    def set_invalid_range(obj):
+        with obj.hold_trait_notifications():
+            obj.low = 5
+            with obj.hold_trait_notifications():
+                obj.high = high
+
+    obj = Range()
+    changes = []
+    obj.observe(changes.append)
+    with pytest.raises(TraitError, match="low > high"):
+        set_invalid_range(obj)
+
+    assert changes == []
+    assert obj.low == 0
+    assert not obj.trait_has_value("high")
+    assert obj.high == 100
+
+    obj.high = 7
+    with pytest.raises(TraitError, match="low > high"):
+        set_invalid_range(obj)
+    assert obj.high == 7
+
+
 class RollBack(HasTraits):
     bar = Int()
 
