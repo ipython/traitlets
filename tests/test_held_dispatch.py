@@ -1,5 +1,7 @@
 """Notification dispatch while validation is deferred."""
 
+from __future__ import annotations
+
 from unittest import TestCase
 from unittest.mock import Mock
 
@@ -30,7 +32,7 @@ class TestHeldDispatch(TestCase):
 
     def install_recorder(self):
         handler = Mock(wraps=self.interval.notify_change)
-        setattr(self.interval, "notify_change", handler)
+        self.interval.notify_change = handler
         return handler
 
     def test_dispatch_after_validation(self):
@@ -70,10 +72,9 @@ class TestHeldDispatch(TestCase):
         interval = self.interval
         recorder = self.install_recorder()
 
-        with self.assertRaises(TraitError):
-            with interval.hold_trait_notifications():
-                interval.label = "invalid"
-                interval.lower = 20
+        with self.assertRaises(TraitError), interval.hold_trait_notifications():
+            interval.label = "invalid"
+            interval.lower = 20
 
         self.assertEqual(interval.label, "initial")
         self.assertEqual(interval.lower, 0)
@@ -125,9 +126,11 @@ class TestHeldDispatch(TestCase):
             raise RuntimeError("observer failed")
 
         interval.observe(fail, names="label")
-        with self.assertRaisesRegex(RuntimeError, "observer failed"):
-            with interval.hold_trait_notifications():
-                interval.label = "new"
+        with (
+            self.assertRaisesRegex(RuntimeError, "observer failed"),
+            interval.hold_trait_notifications(),
+        ):
+            interval.label = "new"
 
         self.assertIs(interval.notify_change, recorder)
         interval.unobserve(fail, names="label")
