@@ -1521,6 +1521,9 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
                 name = change.name
                 cache[name] = compress(cache.get(name), change)
 
+            # An instance may wrap the class method to intercept notifications.
+            # Restore the original lookup before replaying any cached events.
+            previous_notify = self.__dict__.get("notify_change", Undefined)
             try:
                 # Replace notify_change with `hold`, caching and compressing
                 # notifications, disable cross validation and yield.
@@ -1547,8 +1550,10 @@ class HasTraits(HasDescriptors, metaclass=MetaHasTraits):
                 raise
             finally:
                 self._cross_validation_lock = False
-                # Restore method retrieval from class
-                del self.notify_change
+                if previous_notify is Undefined:
+                    del self.notify_change
+                else:
+                    self.__dict__["notify_change"] = previous_notify
 
                 # trigger delayed notifications
                 for changes in cache.values():

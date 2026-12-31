@@ -59,7 +59,8 @@ repos:
         files: "^traitlets"
         stages: [manual]
         args: ["--install-types", "--non-interactive"]
-        additional_dependencies: ["argcomplete>=3.7"]
+        # 3.9.3 adds require_prefix to CompletionFinder (see #1032).
+        additional_dependencies: ["argcomplete>=3.7,!=3.9.3"]
 
   - repo: https://github.com/pre-commit/pygrep-hooks
     rev: "v1.10.0"
