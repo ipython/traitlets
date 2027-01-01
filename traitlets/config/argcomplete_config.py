@@ -146,7 +146,9 @@ class ExtendedCompletionFinder(CompletionFinder):
         except AttributeError:
             pass
 
-    def _get_completions(self, comp_words: list[str], cword_prefix: str, *args: t.Any) -> list[str]:
+    def _get_completions(
+        self, comp_words: list[str], cword_prefix: str, *args: t.Any, **kwargs: t.Any
+    ) -> list[str]:
         """Overridden to dynamically append --Class.trait arguments if appropriate
 
         Warning:
@@ -186,7 +188,7 @@ class ExtendedCompletionFinder(CompletionFinder):
                     break
 
         completions: list[str]
-        completions = super()._get_completions(comp_words, cword_prefix, *args)  # type:ignore[no-untyped-call]
+        completions = super()._get_completions(comp_words, cword_prefix, *args, **kwargs)  # type:ignore[no-untyped-call]
 
         # For subcommand-handling: it is difficult to get this to work
         # using argparse subparsers, because the ArgumentParser accepts
