@@ -60,7 +60,7 @@ jobs:
       # Codecov merges the uploads of every matrix job into one report for
       # the commit, so each job uploads its own and nothing combines them here.
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: coverage.xml
           disable_search: true
@@ -201,6 +201,6 @@ jobs:
         run: |
           pip install -e .
       - name: Check Release
-        uses: jupyter-server/jupyter_releaser/.github/actions/check-release@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
+        uses: jupyter-server/jupyter_releaser/.github/actions/check-release@0af753d500ad508b30928ae9db05290c15579dc0 # v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
