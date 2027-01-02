@@ -21,7 +21,7 @@ jobs:
           node_version: "none"
           python_package_manager: "uv pip"
 
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app-token
         with:
           client-id: ${{ vars.APP_ID }}
@@ -31,7 +31,7 @@ jobs:
 
       - name: Publish changelog
         id: publish-changelog
-        uses: jupyter-server/jupyter_releaser/.github/actions/publish-changelog@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
+        uses: jupyter-server/jupyter_releaser/.github/actions/publish-changelog@0af753d500ad508b30928ae9db05290c15579dc0 # v2
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: ${{ github.event.inputs.branch }}
