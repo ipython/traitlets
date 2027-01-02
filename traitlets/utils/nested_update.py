@@ -27,15 +27,10 @@ def nested_update(this: dict[Any, Any], that: dict[Any, Any]) -> dict[Any, Any]:
     {'x': {'a': 1, 'b': 3, 'c': 4}, 'y': 5, 'z': 7, '0': 8}
 
     """
-    for key, value in this.items():
-        if isinstance(value, dict):
-            if key in that and isinstance(that[key], dict):
-                nested_update(this[key], that[key])
-        elif key in that:
-            this[key] = that[key]
-
     for key, value in that.items():
-        if key not in this:
+        if key in this and isinstance(this[key], dict) and isinstance(value, dict):
+            nested_update(this[key], value)
+        else:
             this[key] = value
 
     return this
